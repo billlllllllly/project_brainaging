@@ -1,0 +1,30 @@
+# Generated results stay local. Keep source, configuration, docs and tests in Git.
+/outputs/
+
+# Python caches, environments and test artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local MRI inputs and subject metadata
+/data/
+/masked_wm_data_combined_mask/
+/output_similar_no_nan/
+/JHU_ICMB_labels/
+/paitient_age_only.csv
+*.nii
+*.nii.gz
+
+# Local secrets and editor/OS files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log

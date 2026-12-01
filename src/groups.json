@@ -1,0 +1,148 @@
+[
+  {
+    "folder": "01_middle_cerebellar_peduncle",
+    "name_zh": "中小腦腳與橋腦橫行纖維",
+    "labels": [
+      1,
+      2
+    ]
+  },
+  {
+    "folder": "02_corpus_callosum",
+    "name_zh": "胼胝體",
+    "labels": [
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "folder": "03_fornix",
+    "name_zh": "穹窿及穹窿腳／終紋",
+    "labels": [
+      6,
+      39,
+      40
+    ]
+  },
+  {
+    "folder": "04_corticospinal_tract",
+    "name_zh": "皮質脊髓徑",
+    "labels": [
+      7,
+      8
+    ]
+  },
+  {
+    "folder": "05_medial_lemniscus",
+    "name_zh": "內側丘系",
+    "labels": [
+      9,
+      10
+    ]
+  },
+  {
+    "folder": "06_peduncles",
+    "name_zh": "下、上小腦腳與大腦腳",
+    "labels": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "folder": "07_internal_capsule",
+    "name_zh": "內囊：前肢、後肢與豆狀核後部",
+    "labels": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+    ]
+  },
+  {
+    "folder": "08_corona_radiata",
+    "name_zh": "放射冠：前部、上部與後部",
+    "labels": [
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ]
+  },
+  {
+    "folder": "09_posterior_thalamic_radiation",
+    "name_zh": "後丘腦輻射（含視輻射）",
+    "labels": [
+      29,
+      30
+    ]
+  },
+  {
+    "folder": "10_sagittal_stratum",
+    "name_zh": "矢狀層",
+    "labels": [
+      31,
+      32
+    ]
+  },
+  {
+    "folder": "11_external_capsule",
+    "name_zh": "外囊",
+    "labels": [
+      33,
+      34
+    ]
+  },
+  {
+    "folder": "12_cingulum",
+    "name_zh": "扣帶：扣帶迴部與海馬部",
+    "labels": [
+      35,
+      36,
+      37,
+      38
+    ]
+  },
+  {
+    "folder": "13_superior_longitudinal_fasciculus",
+    "name_zh": "上縱束",
+    "labels": [
+      41,
+      42
+    ]
+  },
+  {
+    "folder": "14_fronto_occipital_fasciculus",
+    "name_zh": "額枕束：上束與下束",
+    "labels": [
+      43,
+      44,
+      45,
+      46
+    ]
+  },
+  {
+    "folder": "15_uncinate_fasciculus",
+    "name_zh": "鉤束",
+    "labels": [
+      47,
+      48
+    ]
+  },
+  {
+    "folder": "16_tapetum",
+    "name_zh": "胼胝體毯部",
+    "labels": [
+      49,
+      50
+    ]
+  }
+]
