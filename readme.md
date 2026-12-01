@@ -4,6 +4,21 @@ Start with the **[illustrated analysis guide](docs/README.md)** for figures, cap
 
 Python scripts for plotting white-matter MRI voxel distributions and age analyses. The scripts save only JPEG result figures under `outputs/` by default. Existing PNG results are also kept locally in this folder. Generated results are excluded from Git.
 
+## 白質耦合互動平台
+
+平台提供 **JHU 01–50** 的下拉選單。選擇神經束後，可查看每人區域平均值或中位數的 coupling 分布，以及全體與各年齡組的常態 Q–Q 圖和 Pearson r。原有的 `src/voxel_normality.py` 則提供逐 voxel 的常態性診斷。
+
+在專案根目錄執行。以下指令假設原始 `brain_aging` 和本專案放在同一層：
+
+```powershell
+python -m pip install -r requirements.txt
+python .\coupling_dashboard\serve_dashboard.py --results ..\brain_aging\coupling_dashboard\results --open
+```
+
+分析結果請使用經授權的本機資料。若要顯示共同遮罩套用前的全白質 voxel 數 Q–Q 圖，平台會依 `--results` 的位置尋找覆蓋率稽核 CSV，也可用 `--coverage-audit` 指定該檔案。受試者資料與分析結果請留在本機。
+
+[平台使用說明](coupling_dashboard/README_使用說明.md)
+
 ## Project layout
 
 | Folder | Contents | Tracked in Git |

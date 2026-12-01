@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>白質耦合研究台 · Coupling Atlas</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="研究範圍">
+      <a class="brand" href="/" aria-label="白質耦合研究台首頁"><span class="brand-mark" aria-hidden="true">◈</span><span>Coupling Atlas<small>白質耦合研究台</small></span></a>
+      <div class="sidebar-section-label">研究資料 <span class="status-dot"></span></div>
+      <div class="cohort-card"><strong id="cohort-count">—</strong><span>位受試者 · 共同有效範圍</span><div class="cohort-line"><span id="cohort-ages">載入資料中</span><span>2 mm</span></div></div>
+      <div class="tract-picker">
+        <label for="tract-select">選擇 JHU label</label>
+        <select id="tract-select" disabled><option value="">正在讀取神經束…</option></select>
+      </div>
+      <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="tract-search" type="search" placeholder="搜尋神經束、Fornix、編號…" aria-label="搜尋神經束"></label>
+      <div class="scope-label"><span>JHU 神經束</span><span id="tract-total">—</span></div>
+      <button id="all-mask" class="tract-item all-mask" type="button"><span class="tract-number">◎</span><span class="tract-text">全共同遮罩<small>包含 JHU 未標記的位置</small></span><span class="item-arrow">↗</span></button>
+      <nav id="tract-list" aria-label="神經束清單"><div class="sidebar-loading">正在讀取神經束…</div></nav>
+      <div class="sidebar-footer"><span class="mini-dot"></span>固定 voxel 地址 · 同一套遮罩<br><small>100% 有限非零覆蓋 · 非組織純度遮罩</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="eyebrow">WHITE MATTER / COUPLING & AGE</div><div class="topbar-right"><span class="local-badge">研究用探索分析</span><button id="download-toggle" class="button subtle" type="button" aria-expanded="false" aria-controls="download-menu">↓ 下載結果</button></div>
+        <div id="download-menu" class="download-menu" hidden><a href="/download/subject_tract_features.csv" download>每人 × 神經束特徵 CSV</a><a href="/download/tract_age_associations.csv" download>神經束年齡統計 CSV</a><a href="/download/voxel_age_associations.csv" download>逐 voxel 年齡統計 CSV</a><a href="/download/voxel_age_slope_per10y.nii" download>年齡效應圖 NIfTI</a><a href="/download/voxel_age_q_fdr.nii" download>FDR q 值圖 NIfTI</a></div>
+      </header>
+      <div id="global-error" class="error-banner" role="alert" hidden></div>
+      <section class="page-heading"><div><div class="section-kicker">EXPLORE THE RELATIONSHIP</div><h1>看見耦合與年齡的關係</h1><p>從整條神經束，到同一個 voxel。每個點，都是一位受試者。</p></div><div class="dataset-pill"><span class="dataset-icon">▦</span><span><b id="mask-voxel-count">—</b><small>共同遮罩 voxel</small></span></div></section>
+      <div class="tabs" role="tablist" aria-label="分析層級"><button class="tab active" id="tab-tract" role="tab" aria-selected="true" aria-controls="panel-tract" type="button"><span>01</span> 神經束分析</button><button class="tab" id="tab-voxel" role="tab" aria-selected="false" aria-controls="panel-voxel" type="button"><span>02</span> 單一 voxel 分析</button><span class="tabs-note">各人的相同腦部位置互相比較</span></div>
+
+      <section id="panel-tract" role="tabpanel" aria-labelledby="tab-tract">
+        <div class="selection-heading"><div><div id="tract-subtitle" class="section-kicker">JHU LABEL 06</div><h2 id="tract-name">Fornix</h2><p id="tract-description" class="muted">穹窿柱與穹窿體</p></div><div class="metric-control"><span>每人的區域摘要</span><div class="segmented" role="group" aria-label="區域摘要方法"><button id="metric-median" class="active" type="button" aria-pressed="true">中位數</button><button id="metric-mean" type="button" aria-pressed="false">平均值</button></div></div></div>
+        <div id="tract-stats" class="stats-grid" aria-live="polite"></div>
+        <div class="chart-layout"><article class="card chart-card"><div class="card-heading"><div><h3>年齡 × Coupling</h3><p id="tract-chart-subtitle">每人一個摘要值 · 未調整其他因素</p></div><button class="icon-button" id="export-tract" type="button" title="下載散點圖 PNG" aria-label="下載神經束散點圖 PNG">↧</button></div><div class="plot-wrap" id="tract-plot-wrap"><canvas id="tract-chart" aria-label="神經束 coupling 對年齡的散點圖" role="img"></canvas><div class="chart-tooltip" id="tract-tooltip" hidden></div><div class="plot-loading" id="tract-loading">正在讀取資料…</div></div><div class="chart-footer"><div class="age-legend"><span><i style="--dot:#167b79"></i>50–59</span><span><i style="--dot:#53a8a1"></i>60–69</span><span><i style="--dot:#d79d56"></i>70–79</span><span><i style="--dot:#d97565"></i>80+</span><small>歲</small></div><span class="fit-legend"><i></i>線性趨勢 <b></b>95% 信賴帶</span></div></article>
+          <aside class="card reading-card"><span class="section-kicker">HOW TO READ</span><h3>這條路徑告訴我們什麼？</h3><p id="tract-reading">選擇左側的神經束，查看耦合數值與年齡的關係。</p><div class="reading-divider"></div><dl class="mini-facts"><div><dt>共同有效 voxel</dt><dd id="tract-voxel-count">—</dd></div><div><dt>樣本年齡範圍</dt><dd id="tract-age-range">—</dd></div><div><dt>分析方式</dt><dd>連續年齡線性迴歸</dd></div></dl><button class="button teal-outline" id="explore-tract-voxels" type="button">深入這條路徑的 voxel <span>↗</span></button><div class="plain-note">圖譜的數字是神經束編號。圖中的數值來自每位受試者的 coupling 影像。</div></aside></div>
+        <article class="card group-card" aria-labelledby="group-title">
+          <div class="card-heading"><div><div class="section-kicker">AGE GROUP COMPARISON</div><h3 id="group-title">同一 label · 四組年齡統計</h3><p id="group-subtitle">正在計算…</p></div></div>
+          <div class="group-content">
+            <p class="group-note">50–60 = 50≤年齡&lt;60；60–70 = 60≤年齡&lt;70；70–80 = 70≤年齡&lt;80；80+ = 年齡≥80。檢定以每人一筆區域摘要值比較；ECDF 圖另呈現 voxel 累積比例。<strong>原始 p &lt; 0.05 才標記顯著</strong>；FDR q 另列。</p>
+            <div id="normal-qq-results" aria-live="polite">正在讀取 Q–Q 圖…</div>
+            <div id="group-results" aria-live="polite">正在讀取四組統計…</div>
+            <div class="group-downloads"><a href="/download/age_group_descriptive.csv" download>各組描述統計 CSV ↓</a><a href="/download/age_group_anova.csv" download>ANOVA CSV ↓</a><a href="/download/age_group_ttest.csv" download>t-test CSV ↓</a><a href="/download/age_group_ks.csv" download>KS CSV ↓</a><a href="/download/age_group_report.md" download>統計報告 ↓</a></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="panel-voxel" role="tabpanel" aria-labelledby="tab-voxel" hidden>
+        <div class="selection-heading"><div><div class="section-kicker">SPATIAL EXPLORER</div><h2>定位每一個 voxel</h2><p class="muted" id="voxel-scope-name">Fornix · 點選切片或表格，查看同一位置的跨人差異。</p></div><div class="scope-badge" id="voxel-scope-count">— 個位置</div></div>
+        <div class="spatial-toolbar"><label>地圖顏色<select id="spatial-metric"><option value="slope10">年齡斜率 / 每 10 歲</option><option value="r">Pearson r</option><option value="mean">平均 coupling</option></select></label><label class="check-label"><input type="checkbox" id="significant-only"><span>只上色 q &lt; 0.05</span></label><div id="map-legend" class="map-legend"><span>低</span><i></i><span>高</span></div><span class="toolbar-note">淡灰色 = 共同遮罩參考範圍</span></div>
+        <div class="slices-grid"><article class="card slice-card"><div class="slice-heading"><h3>橫切面 <span>Axial</span></h3><span id="slice-axial-coord">—</span></div><canvas id="slice-axial" role="img" aria-label="橫切面，點選以定位 voxel"></canvas><label class="slice-slider-label">k <input id="slice-k" type="range" min="0" max="90" value="45" aria-label="橫切面 voxel k"><output id="slice-k-out">45</output></label></article><article class="card slice-card"><div class="slice-heading"><h3>冠狀面 <span>Coronal</span></h3><span id="slice-coronal-coord">—</span></div><canvas id="slice-coronal" role="img" aria-label="冠狀面，點選以定位 voxel"></canvas><label class="slice-slider-label">j <input id="slice-j" type="range" min="0" max="108" value="54" aria-label="冠狀面 voxel j"><output id="slice-j-out">54</output></label></article><article class="card slice-card"><div class="slice-heading"><h3>矢狀面 <span>Sagittal</span></h3><span id="slice-sagittal-coord">—</span></div><canvas id="slice-sagittal" role="img" aria-label="矢狀面，點選以定位 voxel"></canvas><label class="slice-slider-label">i <input id="slice-i" type="range" min="0" max="90" value="45" aria-label="矢狀面 voxel i"><output id="slice-i-out">45</output></label></article></div>
+        <div class="coordinate-bar"><span class="coordinate-label">Voxel 地址 <small>0 起算</small></span><label>i <input id="coord-i" type="number" min="0" max="90" value="45"></label><label>j <input id="coord-j" type="number" min="0" max="108" value="54"></label><label>k <input id="coord-k" type="number" min="0" max="90" value="45"></label><button id="go-coordinate" type="button" class="button small">前往</button><span id="world-coordinate" class="world-coordinate">空間座標 — mm</span><span id="voxel-label" class="voxel-label">—</span></div>
+        <div id="voxel-notice" class="inline-notice" role="status" hidden></div>
+        <div id="voxel-stats" class="stats-grid" aria-live="polite"></div>
+        <div class="voxel-lower"><article class="card chart-card"><div class="card-heading"><div><h3>這個位置的年齡關係</h3><p id="voxel-chart-subtitle">同一地址，每人一個 coupling 值</p></div><button class="icon-button" id="export-voxel" type="button" title="下載散點圖 PNG" aria-label="下載 voxel 散點圖 PNG">↧</button></div><div class="plot-wrap" id="voxel-plot-wrap"><canvas id="voxel-chart" aria-label="單一 voxel coupling 對年齡的散點圖" role="img"></canvas><div id="voxel-tooltip" class="chart-tooltip" hidden></div><div id="voxel-loading" class="plot-loading" hidden>正在讀取資料…</div></div><div class="chart-footer"><div class="age-legend"><span><i style="--dot:#167b79"></i>50–59</span><span><i style="--dot:#53a8a1"></i>60–69</span><span><i style="--dot:#d79d56"></i>70–79</span><span><i style="--dot:#d97565"></i>80+</span></div><span class="fit-legend"><i></i>趨勢 <b></b>95% CI</span></div></article><article class="card voxel-table-card"><div class="card-heading"><div><h3>範圍內的位置</h3><p id="voxel-table-caption">點選任一列，即可定位。</p></div></div><div class="table-scroll"><table class="voxel-table"><thead><tr><th><button data-sort="address" type="button">i, j, k</button></th><th><button data-sort="slope10" type="button">斜率 / 10 歲 ↕</button></th><th><button data-sort="q" type="button">q ↕</button></th></tr></thead><tbody id="voxel-table-body"></tbody></table></div><div class="table-pagination"><button id="table-prev" type="button" class="button small">←</button><span id="table-page">—</span><button id="table-next" type="button" class="button small">→</button></div></article></div>
+      </section>
+
+      <footer class="methods-card"><div class="methods-icon">i</div><div><h3>理解數字，也理解限制</h3><p>固定共同遮罩僅表示所有人都有「有限且非零」資料，不表示排除腦脊髓液或配準誤差。線性迴歸未調整性別、頭動及掃描站點；年齡關聯不代表因果或同一人隨時間的變化。斜率與平均趨勢信賴帶使用 HC3 穩健標準誤，信賴帶不是個人的預測範圍。</p><p id="fdr-note">FDR 在完整檢定集合中校正；切換神經束或畫面篩選不會重新計算 q 值。</p><details><summary>資料與分析註記</summary><ul id="analysis-notes"></ul></details></div></footer>
+      <div class="page-footer"><span>COUPLING ATLAS</span><span>從共同地址，讀懂個體差異。</span></div>
+    </main>
+  </div>
+</body>
+</html>
