@@ -92,3 +92,121 @@ Outputs 存於 `outputs/exploratory_top20_pca_svr/`，不覆蓋原本 PCA 圖片
 
 Outputs 包含 subject-level information，維持原專案規則不納入 Git。
 後續正式 validation 須在每個 training fold 內重做整條 selection/PCA pipeline。
+
+<!-- regional-svr-comparison -->
+## B、C、D：Regional features comparison（2026-12-01）
+
+### Experiment settings
+
+沿用 A 的 **同一批 851 位 training / 213 位 evaluation subjects**，random seed 42、80/20 split、依 50–59 / 60–69 / 70–79 / 80+ 分層。程式逐一核對 subject IDs、ages 與原本 split；A predictions 直接讀取原檔，沒有重新 training。
+
+| Experiment | SVR inputs | Feature count |
+| --- | --- | ---: |
+| A（原本） | PC1–PC3 | 3 |
+| B | 50 個 JHU regional means | 50 |
+| C | 50 個 regional means + 50 個 regional SDs | 100 |
+| D | PC1–PC3 + 50 個 regional means + 50 個 regional SDs | 103 |
+
+Regional features 使用 **完整 JHU labels 1–50 內的所有 atlas positions**，不是只使用 top-20% selected voxels。每位 subject、每個 region 分別計算：
+
+- Mean：該 region 有效 consistency values 的 arithmetic mean。
+- SD：同一組有效 values 的 population SD（ddof=0），描述 region 內 spatial variation。
+- 精確 0、NaN、Inf 排除；大於 2 的 values 保留，不 clipping。沒有有效 voxels 時該 region 記為 missing；僅一個有效 voxel 時 SD=0。
+- 不把 atlas voxel count、valid count、subject ID、age 或 age group 當成 input features。
+
+B/C/D pipeline：**training-only mean imputation → training-only StandardScaler → RBF SVR**。固定 C=10、epsilon=1 year、gamma="scale"；沒有 hyperparameter search、PC block reweighting、sample weighting 或 age-bias correction。
+
+`gamma="scale"` 是相同規則，但 standardization 後各 model 的實際 gamma 會隨 feature count 改變；因此這是固定 pipeline recipe 的比較，並未逐 model 最佳化。
+
+| Experiment | Actual fitted gamma | Missing feature entries（all subjects） |
+| --- | ---: | ---: |
+| A | 0.33333333 | 0 |
+| B | 0.02000000 | 0 |
+| C | 0.01000000 | 0 |
+| D | 0.00970874 | 0 |
+
+### Overall results
+
+Baseline 沿用 training median age = 61；evaluation MAE=6.9343 years、RMSE=8.8347 years、R²=-0.0304。
+
+| Experiment | Training MAE | Evaluation MAE | Evaluation RMSE | Evaluation R² | MAE 減少量 vs. A |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 5.1412 | 5.4499 | 6.9967 | 0.3538 | +0.0000 |
+| B | 2.6826 | 5.2275 | 6.6053 | 0.4240 | +0.2225 |
+| C | 2.2115 | 5.2894 | 6.6312 | 0.4195 | +0.1605 |
+| D | 2.1160 | 5.1344 | 6.4511 | 0.4506 | +0.3155 |
+
+MAE、RMSE 與 MAE 減少量的單位為 years；減少量為正表示優於 A。
+
+#### A：PC1–PC3
+
+![A：PC1–PC3 的 SVR predictions 與 errors](figures/regional_svr_A.jpg)
+
+#### B：Regional means
+
+![B：50 regional means 的 SVR predictions 與 errors](figures/regional_svr_B.jpg)
+
+#### C：Regional means + SDs
+
+![C：Regional means 加 SDs 的 SVR predictions 與 errors](figures/regional_svr_C.jpg)
+
+#### D：PC1–PC3 + regional means + SDs
+
+![D：PC1–PC3 加 regional means 與 SDs 的 SVR predictions 與 errors](figures/regional_svr_D.jpg)
+
+各張圖片的左圖為 predicted vs. chronological age，紅線是 evaluation OLS regression，黑色虛線為 y=x，灰色點線為 baseline。右圖為 signed error。四張圖片使用一致的 axis limits，OLS lines 僅供描述，沒有修正 predictions。
+
+### Results by age group
+
+| Age group | Evaluation n | A MAE | B MAE | C MAE | D MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 50-59 | 94 | 4.5293 | 5.0180 | 5.2574 | 5.0500 |
+| 60-69 | 68 | 4.6528 | 3.7432 | 3.6563 | 3.6613 |
+| 70-79 | 42 | 7.4217 | 6.7708 | 6.4889 | 6.3044 |
+| 80+ | 9 | 11.8866 | 11.4280 | 12.3650 | 11.6859 |
+
+| Age group | A mean signed error | B mean signed error | C mean signed error | D mean signed error |
+| --- | ---: | ---: | ---: | ---: |
+| 50-59 | +4.1254 | +3.9394 | +4.2266 | +4.0247 |
+| 60-69 | -1.6885 | -0.8857 | -0.4510 | -0.5451 |
+| 70-79 | -6.9803 | -5.9427 | -5.8096 | -5.4631 |
+| 80+ | -11.8866 | -11.4280 | -12.3650 | -11.6859 |
+
+正 signed error 表示高估；負值表示低估。80+ evaluation 只有 9 人，不能將該組的差異視為穩定結論。
+
+### Interpretation and limitations
+
+本次固定設定中，**D 的 evaluation MAE 最低（5.1344 years）**。這是單次、已反覆查看的 evaluation split 的描述性比較，沒有 statistical significance 或 external validation 的主張。
+
+- A → B：以 regional means 取代三個 PCs，evaluation MAE 降低 0.2225 years。
+- B → C：加入 regional SDs，evaluation MAE 增加 0.0619 years。
+- C → D：再加入 PC1–PC3，evaluation MAE 降低 0.1550 years。
+
+B/C/D 的 training MAE 為 2.12–2.68 years，evaluation MAE 卻為 5.13–5.29 years，出現明顯的 training/evaluation gap，提示 overfitting 疑慮。加入更多 features 並未帶來同等幅度的 evaluation 改善。
+
+相較 A，B/C/D 在 60–69 與 70–79 的 MAE 較低，但 50–59 的 MAE 反而較高；80+ 的 MAE 仍約 11–12 years。整體 MAE 的改善沒有消除高估較年輕 subjects、低估較年長 subjects 的傾向。
+
+**B/C** 的 regional extraction 是 per-subject calculation，沒有使用 age selection 或 PCA；imputation 和 scaling 只 fit training data。**A/D** 仍使用 full-cohort age-informed voxel selection 與 PCA，因此繼承原本 leakage。B/C 的 training pipeline 雖沒有這項 leakage，但本次 evaluation set 已用於探索、比較 models，仍不是新的 independent confirmation。
+
+加入 features 也改變 RBF distance geometry 和實際 gamma；performance 差異不能直接解釋為某 feature 的 biological effect。Training/evaluation gap、age imbalance 與固定未調參的設定也需要一併考慮。
+
+### Reproduction and outputs
+
+```powershell
+python src/exploratory_regional_svr.py
+```
+
+必須先有 A 的 `outputs/exploratory_top20_pca_svr/`。新 outputs 存於 `outputs/exploratory_regional_svr/`：
+
+- `metrics.json`：共同設定、per-model metrics、實際 gamma、missing counts、package versions。
+- `regional_features.csv`：每位 subject 的 50 means、50 SDs 與 valid voxel counts（counts 僅供 QC）。
+- `predictions.csv`：同一批 subjects 的 split、actual age 與 A/B/C/D predictions。
+- `evaluation_by_age_group.csv`：各組 MAE、RMSE、R²、signed error。
+- `model_B.joblib`、`model_C.joblib`、`model_D.joblib`：包含 imputer/scaler/SVR 的 fitted pipelines。
+- `regional_svr_A.jpg`、`regional_svr_B.jpg`、`regional_svr_C.jpg`、`regional_svr_D.jpg`：四張獨立圖片；另複製到 `docs/figures/`。
+
+僅更新圖片與本節 report、不重新 training：`python src/exploratory_regional_svr.py --plot-only`。
+
+Outputs 含 subject-level information，沿用專案規則不納入 Git。
+
+Verification：regional extraction 的 2 個 tests 通過，涵蓋 zero/nonfinite exclusions、保留 >2、population SD、empty regions 與 per-subject/per-region independence。另獨立核對 subject alignment、原始 split、feature counts、saved-model predictions、training-only imputation/scaling、MAE/RMSE/R² 與文件圖檔一致性。
