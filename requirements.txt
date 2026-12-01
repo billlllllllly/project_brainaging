@@ -2,3 +2,4 @@ numpy>=2.0
 nibabel>=5.0
 matplotlib>=3.8
 scipy>=1.16
+scikit-learn>=1.5

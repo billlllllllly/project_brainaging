@@ -51,6 +51,11 @@ The default PCA ranks voxels by four-group Welch significance across the atlas. 
 
 Run `python src/regroup_jhu_atlas.py` for all JHU histogram groups, or `python src/audit_jhu_age.py` for the callosal distribution and age plots.
 
+For the requested first SVR experiment using full-cohort top-20% PCA scores,
+run `python src/exploratory_pca_svr.py`. See the
+[experiment settings and limitations](docs/exploratory_pca_svr.md).
+Its evaluation is exploratory because selection and PCA include evaluation subjects.
+
 Use `--help` to see each script's options. See [analysis methods](docs/). Existing age-group plots can be viewed locally under `outputs/`.
 
 ## Tests

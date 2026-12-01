@@ -16,6 +16,7 @@
 | `normality_overview.png` | `outputs/voxel_normality/normality_overview.png` |
 | `pca_top20_scores.png`、`pca_top20_variance.png` | `outputs/voxel_top20_pca/pca_scores.png`、`explained_variance.png` |
 | `pca_top10_scores.png`、`pca_top10_variance.png` | `outputs/voxel_top10_pca/pca_scores.png`、`explained_variance.png` |
+| `exploratory_svr.jpg` | `outputs/exploratory_top20_pca_svr/exploratory_svr.jpg`；full-cohort top-20% PCA（PC1–PC3）的 exploratory SVR |
 
 除了上述兩張裁取面板，其餘圖片均原樣複製，沒有更改數據、色階或繪圖內容。完整面板中的圖例由[分布說明頁](../distributions.md)文字補充。
 
