@@ -21,13 +21,13 @@ function error(message) { $('global-error').textContent=message; $('global-error
 function notice(message='') { $('voxel-notice').textContent=message; $('voxel-notice').hidden=!message; }
 function currentTract() { return state.overview.tracts.find(t=>t.label===state.scope); }
 function world(ijk) { return state.overview.meta.affine.slice(0,3).map(row=>row[0]*ijk[0]+row[1]*ijk[1]+row[2]*ijk[2]+row[3]); }
-function fitLabel(stats) { return stats.q<.05 ? 'FDR 校正後 q < 0.05' : 'FDR 校正後未達 q < 0.05'; }
+function fitLabel(stats) { return !Number.isFinite(stats.q) ? '此位置無法進行年齡斜率推論' : stats.q<.05 ? 'FDR 校正後 q < 0.05' : 'FDR 校正後未達 q < 0.05'; }
 function statsCards(id,s) {
   if (!s) { $(id).innerHTML=''; return; }
   $(id).innerHTML=`<div class="stat-card primary"><span class="stat-label">年齡斜率 / 每 10 歲</span><span class="stat-value">${s.slope10>0?'+':''}${fmt(s.slope10)}</span><span class="stat-sub">coupling 差異；不是百分比</span></div>
   <div class="stat-card ci"><span class="stat-label">斜率 95% 信賴區間</span><span class="stat-value">[${fmt(s.ci_low)}, ${fmt(s.ci_high)}]</span><span class="stat-sub">HC3 · 未調整其他因素</span></div>
   <div class="stat-card"><span class="stat-label">Pearson r</span><span class="stat-value">${s.constant?'無變異':fmt(s.r,3)}</span><span class="stat-sub">−1 至 +1 · 描述線性相關</span></div>
-  <div class="stat-card"><span class="stat-label">FDR q 值</span><span class="stat-value ${s.q<.05?'significant':''}">${esc(sig(s.q))}</span><span class="stat-sub">雙尾原始 p = ${esc(sig(s.p))}</span></div>
+  <div class="stat-card"><span class="stat-label">FDR q 值</span><span class="stat-value ${Number.isFinite(s.q)&&s.q<.05?'significant':''}">${esc(sig(s.q))}</span><span class="stat-sub">雙尾原始 p = ${esc(sig(s.p))} · ${esc(s.status||'ok')}</span></div>
   <div class="stat-card"><span class="stat-label">有效人數</span><span class="stat-value">${num(s.n)}</span><span class="stat-sub">每個人一筆資料</span></div>`;
 }
 function sidebar() {
@@ -88,7 +88,7 @@ function groupTable(headers, rows) {
   return `<div class="group-table-scroll" tabindex="0"><table class="group-table"><thead><tr>${headers.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 function groupP(value) {
-  return value===null ? '無法檢定' : `<span class="${value<.05?'significant':''}">${esc(sig(value))}${value<.05?' *':''}</span>`;
+  return !Number.isFinite(value) ? '無法檢定' : `<span class="${value<.05?'significant':''}">${esc(sig(value))}${value<.05?' *':''}</span>`;
 }
 const ecdfColors=['#2457d6','#27873e','#e18b20','#d52f2f'];
 function voxelECDFSvg(data, multiplier=ecdfSdMultiplier, mode=ecdfDisplayMode) {
@@ -333,7 +333,9 @@ function renderGroups(data) {
     ['傳統單因子 ANOVA',fmt(o.anova_F),groupP(o.anova_p),groupP(o.anova_q),o.anova_p===null?'無法檢定':o.anova_p<.05?'至少一組平均值不同':'未達顯著'],
     ['Welch ANOVA（不要求等變異）',fmt(o.welch_F),groupP(o.welch_p),groupP(o.welch_q),o.welch_p===null?'無法檢定':o.welch_p<.05?'至少一組平均值不同':'未達顯著'],
     ['Levene（變異數診斷）',fmt(o.levene_F),groupP(o.levene_p),'—',o.levene_p===null?'無法檢定':o.levene_p<.05?'有變異數不等的證據':'未偵測到變異數差異']]);
-  html+=`<p class="group-note">傳統 ANOVA：自由度 (${o.df_between}, ${o.df_within})；η² = ${fmt(o.eta_squared)}。ANOVA 比較平均值；完整分布差異看下方 KS。傳統 ANOVA 假設組內常態、等變異及樣本獨立。</p>`;
+  html+=`<p class="group-note">傳統 ANOVA：自由度 (${o.df_between}, ${o.df_within})；η² = ${fmt(o.eta_squared)}。Welch ANOVA：自由度 (${fmt(o.welch_df_between,0)}, ${fmt(o.welch_df_within,2)})。ANOVA 比較平均值；完整分布差異看下方 KS。傳統 ANOVA 假設組內常態、等變異及樣本獨立。</p>`;
+  const issues=[['ANOVA',o.anova_status],['Welch ANOVA',o.welch_status],['Levene',o.levene_status],...a.pairs.flatMap(r=>[[`${r.group_a}/${r.group_b} t-test`,r.t_status],[`${r.group_a}/${r.group_b} KS`,r.ks_status]])].filter(([,status])=>status&&status!=='ok');
+  if(issues.length)html+='<p class="group-note">檢定狀態：'+issues.map(([name,status])=>`${esc(name)}: ${esc(status)}`).join('；')+'</p>';
   html+='<h4>Welch t-test · 六種兩兩比較</h4>'+groupTable(['A 組 vs B 組','n（A / B）','平均差 A−B','差值 95% CI','t','自由度','原始 p','FDR q'],a.pairs.map(r=>[
     `${esc(r.group_a)} vs ${esc(r.group_b)}`,`${r.n_a} / ${r.n_b}`,fmt(r.mean_difference),`[${fmt(r.ci_low)}, ${fmt(r.ci_high)}]`,fmt(r.t,3),fmt(r.t_df,1),groupP(r.t_p),groupP(r.t_q)]));
   html+='<h4>Kolmogorov–Smirnov · 每人區域摘要值的兩組分布</h4>'+groupTable(['A 組 vs B 組','KS D','原始 p','FDR q','重複值'],a.pairs.map(r=>[
@@ -344,7 +346,7 @@ function renderGroups(data) {
   $('group-results').innerHTML=html;
 }
 function setTab(tab) {
-  if(tab==='tract'&&state.scope===null) {state.scope=6; selectScope(6);}
+  if(tab==='tract'&&state.scope===null) {state.scope=state.overview.tracts.some(t=>t.label===6)?6:state.overview.tracts[0]?.label??null; if(state.scope!==null)selectScope(state.scope);}
   state.tab=tab;
   for(const key of ['tract','voxel']) {
     $(`panel-${key}`).hidden=key!==tab;
@@ -474,13 +476,13 @@ async function chooseCursor(){
     $('voxel-label').textContent=data.label?`JHU ${data.label} · ${zh[data.label]||data.name}`:'JHU 未標記';
     $('voxel-chart-subtitle').textContent=`地址 [${data.ijk.join(', ')}] · 每點一人 · voxel q 在全部共同位置校正`;
     $('voxel-loading').hidden=true;renderTable();
-    if(state.onlySig&&data.stats.q>=.05)notice('目前選取的位置未達 q < 0.05，因此地圖不以效果顏色上色；散點圖仍顯示實際資料。');
+    if(state.onlySig&&(!Number.isFinite(data.stats.q)||data.stats.q>=.05))notice('目前選取的位置未達 q < 0.05，因此地圖不以效果顏色上色；散點圖仍顯示實際資料。');
   }catch(e){if(seq===state.voxelSeq){$('voxel-loading').hidden=true;notice(e.message);}}
 }
 function selectVoxelRow(row){state.cursor=row.slice(1,4);syncCoordinates();drawSlices();chooseCursor();}
 function updateScopeRows(){
   if(!state.spatial)return;
-  state.rows=state.spatial.voxels.filter(row=>(state.scope===null||row[4]===state.scope)&&(!state.onlySig||row[9]<.05));
+    state.rows=state.spatial.voxels.filter(row=>(state.scope===null||row[4]===state.scope)&&(!state.onlySig||(Number.isFinite(row[9])&&row[9]<.05)));
   const col={address:0,slope10:6,q:9}[state.sort],sign=state.asc?1:-1;
   state.rows.sort((a,b)=>sign*(a[col]-b[col])||a[0]-b[0]);
   state.page=Math.min(state.page,Math.max(0,Math.ceil(state.rows.length/15)-1));renderTable();
@@ -488,7 +490,7 @@ function updateScopeRows(){
 function renderTable(){
   const size=15,pages=Math.max(1,Math.ceil(state.rows.length/size)),selected=indexAt(state.cursor);
   $('voxel-table-caption').textContent=`${num(state.rows.length)} 個位置${state.onlySig?' · q < 0.05':''}；點選列以定位`;
-  $('voxel-table-body').innerHTML=state.rows.slice(state.page*size,(state.page+1)*size).map(row=>`<tr tabindex="0" data-index="${row[0]}" class="${row[0]===selected?'selected':''}" aria-label="voxel ${row.slice(1,4).join(', ')}"><td>${row.slice(1,4).join(', ')}</td><td>${fmt(row[6])}</td><td class="${row[9]<.05?'sig':''}">${esc(sig(row[9]))}</td></tr>`).join('')||'<tr><td colspan="3" class="empty-row">此範圍沒有符合條件的位置。</td></tr>';
+  $('voxel-table-body').innerHTML=state.rows.slice(state.page*size,(state.page+1)*size).map(row=>`<tr tabindex="0" data-index="${row[0]}" class="${row[0]===selected?'selected':''}" aria-label="voxel ${row.slice(1,4).join(', ')}"><td>${row.slice(1,4).join(', ')}</td><td>${fmt(row[6])}</td><td class="${Number.isFinite(row[9])&&row[9]<.05?'sig':''}">${esc(sig(row[9]))}</td></tr>`).join('')||'<tr><td colspan="3" class="empty-row">此範圍沒有符合條件的位置。</td></tr>';
   $('table-page').textContent=`${state.page+1} / ${pages}`;$('table-prev').disabled=state.page===0;$('table-next').disabled=state.page+1>=pages;
 }
 function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*Math.max(0,Math.min(1,t))));}
@@ -513,7 +515,7 @@ function drawSlices(){
     for(let u=0;u<width;u++)for(let vv=0;vv<height;vv++){
       const ijk=state.cursor.slice();ijk[cfg.h]=u;ijk[cfg.v]=vv;const index=indexAt(ijk);if(index<0)continue;
       const row=state.spatial.voxels[index];let color='#dfe4d9';
-      if((state.scope===null||row[4]===state.scope)&&(!state.onlySig||row[9]<.05)){
+      if((state.scope===null||row[4]===state.scope)&&(!state.onlySig||(Number.isFinite(row[9])&&row[9]<.05))){
         const value=row[scale.col];let rgb;
         if(state.mapMetric==='mean')rgb=mix([230,240,221],[18,111,107],value/scale.max);
         else rgb=value<0?mix([237,237,228],[20,125,122],-value/scale.max):mix([237,237,228],[217,116,97],value/scale.max);
@@ -607,7 +609,7 @@ async function init(){
     $('tract-age-range').textContent=`${meta.age_min}–${meta.age_max} 歲`;
     $('fdr-note').textContent=`Voxel 的 q 值在全部 ${num(meta.fdr_voxel_family_size)} 個位置校正；神經束的 q 值在平均值與中位數共 ${meta.fdr_tract_family_size} 個檢定一起校正。切換範圍不會重算。`;
     $('analysis-notes').innerHTML=meta.notes.map(note=>`<li>${esc(note)}</li>`).join('')+`<li>各年齡組：${Object.entries(meta.groups).map(([group,n])=>`${group} 歲 ${n} 人`).join('；')}。80 歲以上人數較少，請留意趨勢不確定性。</li>`;
-    await selectScope(6);
+    await selectScope(tracts.some(t=>t.label===6)?6:tracts[0]?.label??null);
   }catch(e){error(`無法載入分析資料：${e.message}。請先執行本機啟動程式，透過 http://127.0.0.1 開啟，勿直接雙擊 HTML。`);$('tract-loading').hidden=true;}
 }
 init();
