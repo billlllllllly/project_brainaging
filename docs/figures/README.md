@@ -1,0 +1,24 @@
+# 文件圖片來源
+
+這個資料夾只保留圖文文件所用的既有結果快照，可正常納入 Git。完整運算輸出仍放在被忽略的 `outputs/`。相對路徑以下均以專案根目錄為起點。
+
+| 文件圖片 | 原始結果 |
+| --- | --- |
+| `whole_brain_mean_sd.png` | `outputs/age_group_mean_std_histograms.png` |
+| `whole_brain_boxplots.png` | `outputs/age_group_boxplots.png` |
+| `label4_histogram.png` | `outputs/jhu_whole_atlas/02_corpus_callosum/jhu_labels_age_group_mean_histograms.png`，只裁取 Label 4 面板 |
+| `label4_subject_means.png` | `outputs/audit_corpus_callosum/callosal_subject_means_vs_age.png`，只裁取 Label 4 面板 |
+| `label4_depth_significance.png` | `outputs/voxel_depth_age_significance/plots/label_04_depth_significance.png` |
+| `label4_significance_3d.png` | `outputs/voxel_significance_3d/plots/label_04_significance_3d.png` |
+| `label4_age_associations.png` | `outputs/voxel_age_association/plots/label_04_associations.png` |
+| `age_association_overview.png` | `outputs/voxel_age_association/overview.png` |
+| `label4_normality.png` | `outputs/voxel_normality/figures/label_4_normality.png` |
+| `normality_overview.png` | `outputs/voxel_normality/normality_overview.png` |
+| `pca_top20_scores.png`、`pca_top20_variance.png` | `outputs/voxel_top20_pca/pca_scores.png`、`explained_variance.png` |
+| `pca_top10_scores.png`、`pca_top10_variance.png` | `outputs/voxel_top10_pca/pca_scores.png`、`explained_variance.png` |
+
+除了上述兩張裁取面板，其餘圖片均原樣複製，沒有更改數據、色階或繪圖內容。完整面板中的圖例由[分布說明頁](../distributions.md)文字補充。
+
+更新時先用方法頁的指令重新產圖，再替換這裡對應的快照。現行程式通常輸出 JPEG；若改用 JPEG，請同步修改 Markdown 的副檔名，確認標籤、分組、校正範圍與文字敘述一致。不要只改圖片而保留舊數字，也不必把全部 `outputs/` 加入 Git。
+
+[回到圖文導覽](../README.md)。

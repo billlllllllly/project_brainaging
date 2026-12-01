@@ -1,5 +1,7 @@
 # MRI voxel plots
 
+Start with the **[illustrated analysis guide](docs/README.md)** for figures, captions and interpretation. Regional examples use **JHU label 4 (body of corpus callosum)**; whole-brain analyses include representative overview and PCA figures.
+
 Python scripts for plotting white-matter MRI voxel distributions and age analyses. The scripts save only JPEG result figures under `outputs/` by default. Existing PNG results are also kept locally in this folder. Generated results are excluded from Git.
 
 ## Project layout
@@ -9,6 +11,7 @@ Python scripts for plotting white-matter MRI voxel distributions and age analyse
 | `src/` | Analysis scripts, shared helpers and atlas configuration | Yes |
 | `tests/` | Automated scientific and integration checks | Yes |
 | `docs/` | Analysis methods and the [code guide](docs/code_guide.md) | Yes |
+| `docs/figures/` | Selected result snapshots used by the illustrated documentation | Yes |
 | `outputs/` | Generated plots and analysis results | No |
 
 MRI images and subject metadata should remain outside the repository, as described below. See [Git workflow](docs/git_workflow.md) for the cleanup and future commits.

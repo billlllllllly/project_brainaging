@@ -1,5 +1,15 @@
 # Tricubic 內插與區域深度
 
+## 深度用在哪裡：Label 4 範例
+
+![Label 4 的原始 voxel 深度與對應 3D 位置](figures/label4_depth_significance.png)
+
+先看左圖橫軸：每個點到 Label 4 重建表面的距離以 **mm** 表示，越往右越深入。右圖顯示同一批原始 voxel 的空間位置；顏色代表八個空間區塊，並不是深度。縱軸的年齡顯著性由另一個統計流程計算，沒有參與表面重建。
+
+本圖展示深度在實際分析的用途，並非 Tricubic 精度測試圖。幾何流程是 **signed EDT → Tricubic 加密距離場 → 零等值面 → 點到三角形表面的最短距離**。加密的是重建表面，不會新增受試者、統計用 voxel 或實際解剖解析度。解析平面、獨立最佳化及完整網格距離等驗證見下文。
+
+[回到圖文導覽](README.md) · [深度與年齡差異圖的完整解讀](voxel_depth_age_significance.md)。
+
 ## 完整深度流程（已實作）
 
 `src/voxel_depth.py` 接續既有 `src/tricubic.py`，完成從二元 label 遮罩到原始

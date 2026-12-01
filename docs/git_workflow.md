@@ -22,6 +22,8 @@ git commit -m "Describe the code change"
 
 The `outputs/` directory, MRI input files, local environments and caches are ignored. Avoid `git add -f` for those files, because it bypasses the ignore rules.
 
+Selected figures used by the [illustrated documentation](README.md) live under `docs/figures/` and are included with `git add docs`. This keeps the report readable on GitHub without tracking the complete generated output directory. Figure sources and update notes are listed in [the image manifest](figures/README.md).
+
 ## Before a future push
 
 No push was performed during cleanup. The base is the remote reference retrieved by the user's successful fetch; a subsequent agent fetch could not reach GitHub. When connected, fetch and review first:

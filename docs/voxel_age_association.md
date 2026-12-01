@@ -1,5 +1,19 @@
 # 逐 voxel consistency 與實際年齡的關聯
 
+## 先看結果：Label 4 胼胝體體部
+
+![Label 4 每十歲斜率、Pearson r 與 Spearman rho 的 voxel 分布](figures/label4_age_associations.png)
+
+三張圖的橫軸依序是每十歲回歸斜率、Pearson r、Spearman ρ；縱軸都是 **voxel 數**，不是受試者人數。灰色外框為全部可估計位置，紅色為顯著正向，藍色為顯著負向。斜率與 Pearson 圖沿用 HC3 回歸 q，Spearman 使用自己的校正 q。Label 4 同時有正、負向位置，因此區域平均不能代表每個位置的變化。
+
+## 全白質總覽
+
+![全 50 個 JHU 標籤的顯著正負向 voxel 比例](figures/age_association_overview.png)
+
+每列是一個區域；橫軸分母是該方法在該區的可檢定 voxel 數。紅、藍分別為顯著正、負向比例，灰色為未顯著。左右兩個方法各自做全白質 BH 校正，不能把顯著名單合併後仍宣稱同一 FDR 保證。這張圖適合比較方向與範圍，不表示效應大小。
+
+[回到圖文導覽](README.md)。下文說明模型與校正方式。
+
 ```powershell
 python src/voxel_age_association.py
 ```

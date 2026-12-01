@@ -1,5 +1,7 @@
 # Code guide
 
+For a guided review of the results, start with the [illustrated analysis guide](README.md). It links the whole-brain summaries and label 4 examples to the method notes below. Selected documentation snapshots are kept in `docs/figures/`; generated outputs remain under `outputs/`.
+
 Run scripts from the repository root using `python src/<script>.py`. Source files remain together so existing imports, commands and paths keep working.
 
 ## Loading and shared calculations

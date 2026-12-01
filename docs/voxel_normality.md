@@ -1,5 +1,19 @@
 # 全白質逐 voxel 常態性診斷
 
+## 圖例：Label 4 胼胝體體部
+
+![Label 4 各 voxel 與四年齡組的 Q–Q RMSE 比值、Shapiro W 和常態性 q](figures/label4_normality.png)
+
+每列是相同位置的 voxel，每欄是一個年齡組。左圖是 Q–Q RMSE 除以相同有效樣本數的常態模擬 95% 上界，**大於 1** 表示超出未校正參考上界；中圖 W 越接近 1，通常越接近常態形狀；右圖是 `−log10(常態性 q)`，大於約 1.301 才通過 q<0.05 的拒絕門檻。這些 q 檢驗常態性，與 Welch 年齡差異的 q 不同。
+
+## 全白質總覽
+
+![50 個白質區域在四年齡組中拒絕常態的 voxel 百分比](figures/normality_overview.png)
+
+每格是該區、該年齡組可檢定 voxel 中，Shapiro BH 校正 q<0.05 的比例。深紅表示較高拒絕比例，不表示 consistency 較高。80+ 組僅 43 人，較低拒絕比例可能受到檢定力影響，不能因此認為它更符合常態。這項診斷不會自動宣告先前 Welch 結果無效。
+
+[回到圖文導覽](README.md)。下文說明模擬、有效樣本數與校正家族。
+
 執行：
 
 ```powershell

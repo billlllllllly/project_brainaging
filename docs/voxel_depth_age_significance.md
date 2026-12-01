@@ -1,5 +1,15 @@
 # Voxel 深度與四年齡組平均差異
 
+## 圖例：Label 4 胼胝體體部
+
+![Label 4 深度與 Welch 顯著性，以及相同配色的 3D 空間分區](figures/label4_depth_significance.png)
+
+**左圖每點是一個原始 voxel**：橫軸是到標籤重建表面的最短距離（mm），縱軸是四組 Welch 檢定的 `−log10(q)`。虛線約 1.301 對應 q=0.05；深色黑框點通過門檻。八種顏色表示 B1～B8 空間區塊，右圖用相同顏色指出位置。
+
+Label 4 的 1,727 個位置皆可檢定；這批 q 由全白質 21,113 個有效檢定共同校正。圖中相近深度也有不同分數，不能只憑深度判斷是否有年齡差異。高分不代表 consistency 較高，也不指出哪一組較高。深度與分數的關聯尚未另作正式檢定。
+
+[回到圖文導覽](README.md) · [查看相同標籤的 3D 顯著性](voxel_significance_3d.md)。
+
 `src/voxel_depth_age_significance.py` 預設產生 50 張 JHU 白質標籤散點圖。
 一點是一個**原始標準空間 voxel**；相同 voxel 的每位受試者是一個獨立觀測單位。
 
