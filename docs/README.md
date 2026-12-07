@@ -15,6 +15,7 @@
 | 5 | consistency 隨實際年齡增加還是降低？ | [回歸、Pearson 與 Spearman](voxel_age_association.md) |
 | 6 | 每個年齡組內的數值接近常態嗎？ | [Q–Q RMSE 與 Shapiro–Wilk](voxel_normality.md) |
 | 7 | 將多個 voxel 合在一起，主要變異與年齡組有什麼關係？ | [前 20% 與前 10% voxel PCA](voxel_top_pca.md) |
+| 8 | 各白質區域的 voxel 能否預測年齡？ | [各 label 的訓練集 PCA 50% 與獨立 SVR](label_pca_svr.md) |
 
 ## 閱讀時先辨認「一個點」是什麼
 

@@ -189,8 +189,12 @@ def update_report(result):
               "另獨立核對 subject alignment、原始 split、feature counts、saved-model predictions、"
               "training-only imputation/scaling、MAE/RMSE/R² 與文件圖檔一致性。", ""]
     path = PROJECT_DIR / "docs/exploratory_pca_svr.md"
-    existing = path.read_text(encoding="utf-8").split(REPORT_MARKER)[0].rstrip()
-    path.write_text(existing + "\n\n" + "\n".join(lines), encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    existing = text.split(REPORT_MARKER)[0].rstrip()
+    # Preserve later experiment reports when replotting this earlier section.
+    later_marker = "<!-- pca-count-svr -->"
+    suffix = "\n\n" + later_marker + text.split(later_marker, 1)[1] if later_marker in text else ""
+    path.write_text(existing + "\n\n" + "\n".join(lines) + suffix, encoding="utf-8")
 
 
 def run(args):

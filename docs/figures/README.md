@@ -21,9 +21,18 @@
 | `regional_svr_B.jpg` | `outputs/exploratory_regional_svr/regional_svr_B.jpg`；B：50 regional means |
 | `regional_svr_C.jpg` | `outputs/exploratory_regional_svr/regional_svr_C.jpg`；C：Regional means + SDs |
 | `regional_svr_D.jpg` | `outputs/exploratory_regional_svr/regional_svr_D.jpg`；D：PC1–PC3 + regional means + SDs |
+| `pca_svr_pc10.jpg` | `outputs/exploratory_pca_count_svr/pca_svr_pc10.jpg`；PC1–PC10 |
+| `pca_svr_pc50.jpg` | `outputs/exploratory_pca_count_svr/pca_svr_pc50.jpg`；PC1–PC50 |
+| `pca_svr_pc150.jpg` | `outputs/exploratory_pca_count_svr/pca_svr_pc150.jpg`；PC1–PC150 |
+| `pca_svr_pc300.jpg` | `outputs/exploratory_pca_count_svr/pca_svr_pc300.jpg`；PC1–PC300 |
 
 除了上述兩張裁取面板，其餘圖片均原樣複製，沒有更改數據、色階或繪圖內容。完整面板中的圖例由[分布說明頁](../distributions.md)文字補充。
 
 更新時先用方法頁的指令重新產圖，再替換這裡對應的快照。現行程式通常輸出 JPEG；若改用 JPEG，請同步修改 Markdown 的副檔名，確認標籤、分組、校正範圍與文字敘述一致。不要只改圖片而保留舊數字，也不必把全部 `outputs/` 加入 Git。
 
 [回到圖文導覽](../README.md)。
+
+各 label 的 training-only PCA 50% 與獨立 SVR 圖片放在 `label_pca_svr/`：
+`label_comparison.jpg` 與 `label_01_svr.jpg`–`label_50_svr.jpg`，原始圖由
+`python src/label_pca_svr.py` 產生於 `outputs/label_pca_svr/` 並原樣複製。
+設定與完整數值見[各 label 分析](../label_pca_svr.md)。
