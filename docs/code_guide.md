@@ -39,5 +39,6 @@ Run scripts from the repository root using `python src/<script>.py`. Source file
 | `voxel_normality.py` | `voxel_normality_report.py` | [Normality](voxel_normality.md) |
 | `voxel_top_pca.py` | `voxel_top_pca_report.py` | [PCA](voxel_top_pca.md) |
 | `label_pca_svr.py` | Included in command | [Per-label training-only PCA 50% + SVR](label_pca_svr.md) |
+| `label_combination_pca_svr.py` | Included in command | [Cumulative top-2 through top-11 regional PCA-score concatenation + SVR](label_combination_pca_svr.md) |
 
 The `*_report.py` modules are plotting helpers imported by the analysis commands. Their names do not indicate obsolete copies. Tests are grouped by their corresponding analysis in `tests/test_*.py`.

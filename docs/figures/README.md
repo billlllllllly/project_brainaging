@@ -36,3 +36,8 @@
 `label_comparison.jpg` 與 `label_01_svr.jpg`–`label_50_svr.jpg`，原始圖由
 `python src/label_pca_svr.py` 產生於 `outputs/label_pca_svr/` 並原樣複製。
 設定與完整數值見[各 label 分析](../label_pca_svr.md)。
+
+區域組合 PCA/SVR 圖保存在 `label_combination_pca_svr/`：
+`combination_comparison.jpg` 與 `top_02_svr.jpg`–`top_11_svr.jpg`，由
+`python src/label_combination_pca_svr.py` 產生於 `outputs/label_combination_pca_svr/` 並原樣複製。
+設定與完整數值見[前 2～11 名區域組合分析](../label_combination_pca_svr.md)。
