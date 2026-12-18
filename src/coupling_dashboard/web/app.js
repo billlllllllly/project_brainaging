@@ -253,9 +253,26 @@ function subjectMeanSvg(data) {
   svg+='<text x="320" y="495" text-anchor="middle">年齡組（歲）</text><text x="910" y="495" text-anchor="middle">每人的區域平均 coupling</text><text transform="translate(27 255) rotate(-90)" text-anchor="middle">每人的區域平均 coupling</text><text transform="translate(641 255) rotate(-90)" text-anchor="middle">累積人數比例</text><text x="580" y="532" text-anchor="middle" font-size="13">每點一人；盒內橫線為中位數，盒子為 Q1–Q3，鬚線為 1.5 IQR 內最遠值。保留所有資料點。</text></g></svg>';
   return svg;
 }
+function subjectMeanAucTable(distribution){
+  const groups=distribution.groups,values=groups.flatMap(g=>g.values);
+  if(!values.length)return '<p class="group-note">沒有可用的每人區域平均值，無法計算 ECDF 面積。</p>';
+  const min=Math.min(...values),max=Math.max(...values);
+  const pad=(max-min||Math.max(Math.abs(max)*.1,.01))*.07,lo=min-pad,hi=max+pad,span=hi-lo;
+  const rows=groups.map(g=>{
+    if(!g.values.length)return [esc(g.group),num(g.n),'—','—'];
+    const sorted=[...g.values].sort((a,b)=>a-b);
+    let previous=lo,cumulative=0,area=0;
+    for(const value of sorted){area+=(value-previous)*cumulative;previous=value;cumulative+=1/sorted.length;}
+    area+=(hi-previous);
+    return [esc(g.group),num(g.n),fmt(area/span,4),fmt(area,5)];
+  });
+  return '<h5>各年齡組累積面積（ECDF AUC）</h5>'+groupTable(
+    ['年齡組','受試者數','範圍正規化 AUC（0–1）','原始 AUC（coupling 單位）'],rows
+  )+`<p class="group-note">依右圖相同的 coupling 範圍 [${fmt(lo,5)}, ${fmt(hi,5)}] 積分階梯 ECDF。正規化 AUC = 原始 AUC ÷ 範圍寬度，無單位、介於 0–1；不做 z-score。AUC 越高表示累積比例通常越早上升、區域平均 coupling 越低。此面積等於範圍上限減去組平均值，因此摘要的是位置，不保留完整分布形狀。這是年齡組描述值，不可直接當作個人模型輸入。</p>`;
+}
 function subjectMeanPanel(data){
   if(!data.subject_mean_distribution)return '<p class="group-note">請重新啟動本機服務，載入每人平均值盒狀圖。</p>';
-  return '<h4>每人平均 coupling · 四組盒狀圖與累積人數比例</h4><div class="ecdf-toolbar"><button class="button small" type="button" data-subject-export="svg">下載 SVG</button><button class="button small" type="button" data-subject-export="png">下載 PNG</button><button class="button small" type="button" data-subject-export="csv">下載每人數值 CSV</button><a class="button small" href="/download/subject_mean_plots.zip" download>下載全部 50 個 label 圖檔</a></div>'+`<div class="group-ecdf subject-mean-chart">${subjectMeanSvg(data)}</div>`+'<p class="group-note">每點代表一位受試者在此 label 內的 voxel 平均 coupling，滑鼠停在點上可查看編號、年齡與數值；只有水平方向錯開以減少重疊。固定使用平均值，不受上方平均值／中位數切換影響。年齡分組為 50 ≤ 年齡 &lt; 60、60 ≤ 年齡 &lt; 70、70 ≤ 年齡 &lt; 80、年齡 ≥ 80。</p><p class="group-note">右圖 F(x) = 組內平均 coupling ≤ x 的人數 ÷ 該組總人數。50% 的位置對應各組中位數附近；此圖的比例單位是「人」，下方 voxel ECDF 的比例單位是「voxel」。</p>';
+  return '<h4>每人平均 coupling · 四組盒狀圖與累積人數比例</h4><div class="ecdf-toolbar"><button class="button small" type="button" data-subject-export="svg">下載 SVG</button><button class="button small" type="button" data-subject-export="png">下載 PNG</button><button class="button small" type="button" data-subject-export="csv">下載每人數值 CSV</button><a class="button small" href="/download/subject_mean_plots.zip" download>下載全部 50 個 label 圖檔</a></div>'+`<div class="group-ecdf subject-mean-chart">${subjectMeanSvg(data)}</div>`+subjectMeanAucTable(data.subject_mean_distribution)+'<p class="group-note">每點代表一位受試者在此 label 內的 voxel 平均 coupling，滑鼠停在點上可查看編號、年齡與數值；只有水平方向錯開以減少重疊。固定使用平均值，不受上方平均值／中位數切換影響。年齡分組為 50 ≤ 年齡 &lt; 60、60 ≤ 年齡 &lt; 70、70 ≤ 年齡 &lt; 80、年齡 ≥ 80。</p><p class="group-note">右圖 F(x) = 組內平均 coupling ≤ x 的人數 ÷ 該組總人數。50% 的位置對應各組中位數附近；此圖的比例單位是「人」，下方 voxel ECDF 的比例單位是「voxel」。</p>';
 }
 function subjectMeanCsv(data){
   const rows=[['subject_id','age','age_group','label','mean_coupling']];

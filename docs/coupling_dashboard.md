@@ -60,6 +60,7 @@ python src/serve_coupling_dashboard.py --results outputs/coupling_dashboard_new 
 - 散點圖每點代表一人；區域平均／中位數切換控制回歸、Q–Q 與分齡檢定。
 - 個人平均值盒狀圖及累積人數比例固定使用每人區域平均 coupling。
 - voxel ECDF 先對每個人計算，再在年齡組內等權平均。SD 是跨人比例的樣本 SD，沒有除以 √n，不是 CI。
+- 每人平均 coupling 圖的右側 ECDF 下方列四組 AUC：依共用 coupling 軸的範圍，對階梯 ECDF 精確積分；同時列出原始 AUC（coupling 單位）及範圍正規化 AUC（原始 AUC ÷ 範圍寬度，無單位、0–1），不做 z-score。完整範圍內 AUC 等於範圍上限減去該組平均值，所以它主要是組平均位置的反向轉換，不保留完整分布形狀。年齡組表是描述摘要，不可直接作為個人年齡預測特徵；模型應使用每位受試者的神經束 coupling 特徵。
 - KS 檢定比較每人的區域摘要值分布，並非直接對平均 voxel ECDF 做檢定。
 - 四組為 [50,60)、[60,70)、[70,80)、[80,∞)。60、70、80 歲各進下一組。
 - 原始 p 與 BH q 的顯著判定均為嚴格小於 .05；95% 平均差 CI、Levene p 未校正。
