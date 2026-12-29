@@ -163,6 +163,7 @@ def write_analysis_report(output, overview, voxel, group_report, settings):
               '- 每人的 voxel ECDF = 該人 coupling ≤ 門檻的 voxel 數 ÷ 該人該區域 voxel 數。各組曲線對受試者等權平均。',
               '- 跨人 variance 使用 n−1，SD = sqrt(variance)；圖帶為平均 ±1 SD 並裁切於 [0,1]，不是 SEM 或 CI。JSON 保留未裁切 SD。',
               '- voxel 門檻由完整範圍等距與 pooled quantile 聯集取樣；每個門檻的比例由完整資料計數，沒有截尾或刪除極值。',
+              '- 每人 voxel ECDF AUC 先精確積分，再在年齡組內等權平均；四組個人 AUC 盒狀圖、CSV 與方法見本機 `subject_auc/subject_auc_report.md`。',
               '- 個人平均 coupling 盒狀圖使用線性插值分位數、1.5 IQR 鬚線，所有點均保留。累積人數比例的分母為各組人數。',
               '- 常態 probability plot 使用 Filliben 理論分位數，PPCC r 是圖點的線性程度；不是年齡相關係數或正式常態性檢定。常數／不足三人保留原因。','',
               '## 區域年齡關聯完整表','',
