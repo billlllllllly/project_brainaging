@@ -203,6 +203,8 @@ def build(data_dir, age_csv, atlas_path, xml_path, output, make_plots=True, repo
     report = write_report(output)
     from .reporting import export_diagnostics, write_analysis_report
     export_diagnostics(output, overview, matrix, labels, features, make_plots=make_plots)
+    from .auc_report import export_auc_report
+    export_auc_report(output/'subject_auc', overview, matrix, labels, make_plots=make_plots)
     write_analysis_report(output, overview, voxel_stats, report, settings)
     for path, expected in input_hashes.items():
         if sha256(path) != expected:
